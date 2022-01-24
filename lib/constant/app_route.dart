@@ -11,13 +11,11 @@ class AppRoutes {
   static const signInScreen = '/signIn-Screen';
   static const otpScreen = '/otp-Screen';
   static const homeScreen = '/home-Screen';
-  static const allContest = '/home-Screen';
 
   AppRoutes._();
   static final routes = [
     GetPage(name: signInScreen, page: () => SignInPage()),
     GetPage(name: otpScreen, page: () => OtpScreen()),
     GetPage(name: homeScreen, page: () => HomeScreen()),
-    GetPage(name: allContest, page: () => AllContestScreen()),
   ];
 }

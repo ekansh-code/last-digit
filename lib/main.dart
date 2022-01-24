@@ -32,7 +32,7 @@ class Home extends StatelessWidget {
           child: Text('Start'),
           onPressed: () {
               // Get.toNamed(AppRoutes.signInScreen);
-              Get.toNamed(AppRoutes.allContest);
+              Get.toNamed(AppRoutes.homeScreen);
           },
         ),
       ),

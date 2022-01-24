@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:last_digit/constant/app_colors.dart';
+import 'package:last_digit/home/tab_view/all_contest/page_all_contest.dart';
 
 class HomeScreen extends StatelessWidget {
   @override
@@ -41,7 +42,7 @@ class HomeScreen extends StatelessWidget {
         ),
         body: TabBarView(
           children: [
-            Text('1'),
+            AllContestScreen(),
             Text('2'),
           ],
         ),

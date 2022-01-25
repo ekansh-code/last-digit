@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:last_digit/constant/app_colors.dart';
-import 'package:last_digit/home/tab_view/all_contest/controller_all_contest.dart';
-import 'package:last_digit/home/tab_view/all_contest/page_digit_selector.dart';
+import 'package:last_digit/constant/app_route.dart';
+import 'package:last_digit/views/home/tab_view/all_contest/controller_all_contest.dart';
 
 class AllContestScreen extends StatelessWidget {
   final AllContestController allContestController = Get.put(AllContestController());
@@ -23,7 +23,7 @@ class AllContestScreen extends StatelessWidget {
             itemBuilder: (context, index) {
               return InkWell(
                 onTap: () {
-                 Get.to(DigitSelector());
+                 Get.toNamed(AppRoutes.digitSelector);
                 },
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8.0),

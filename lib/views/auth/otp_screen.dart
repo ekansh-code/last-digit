@@ -29,6 +29,7 @@ class OtpScreen extends StatelessWidget {
                 length: 6,
                 onChanged: (value) => {},
                 controller: otpController,
+                keyboardType: TextInputType.phone,
               ),
               const SizedBox(height: 26.0),
               Obx(

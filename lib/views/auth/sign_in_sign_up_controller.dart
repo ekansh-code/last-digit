@@ -3,7 +3,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 import 'package:last_digit/common/snack_bar.dart';
 import 'package:last_digit/constant/app_route.dart';
-import 'package:last_digit/home/homeScreen.dart';
 
 class SIgnInSignUpController extends GetxController {
   TextEditingController phoneTextEditingController = TextEditingController();
@@ -40,9 +39,8 @@ class SIgnInSignUpController extends GetxController {
     };
 
     verificationFailed = (FirebaseAuthException authException) {
-      print(
-          'Phone number[+91 ----------] verification failed. Code: ${authException.code}.'
-              ' Message: ${authException.message}');
+      print('Phone number[+91 ----------] verification failed. Code: ${authException.code}.'
+          ' Message: ${authException.message}');
     };
 
     //A resendToken is only supported on Android devices, iOS devices will always return a null value
@@ -70,6 +68,9 @@ class SIgnInSignUpController extends GetxController {
   }
 
   Future<void> verifyPhoneNumber({required String phoneNumber}) async {
+    if (Get.focusScope != null) {
+      Get.focusScope!.unfocus();
+    }
     try {
       isLoading.value = true;
       await _firebaseAuth.verifyPhoneNumber(
@@ -92,7 +93,7 @@ class SIgnInSignUpController extends GetxController {
         return;
       }
       isLoading.value = true;
-      otpResend.value=false;
+      otpResend.value = false;
       AuthCredential authCredential =
           PhoneAuthProvider.credential(verificationId: verificationId, smsCode: smsCode);
       signInWithPhoneAuthCredential(authCredential);
@@ -107,7 +108,7 @@ class SIgnInSignUpController extends GetxController {
       final authCredential = await _firebaseAuth.signInWithCredential(phoneAuthCredential);
       if (authCredential.user != null) {
         isLoading.value = false;
-        Get.to(HomeScreen());
+        Get.offAllNamed(AppRoutes.homeScreen);
       }
     } on FirebaseAuthException catch (e) {
       DisplaySnackBar(SnackBarMessageType.error, message: 'Something went wrong\n$e');
@@ -117,7 +118,7 @@ class SIgnInSignUpController extends GetxController {
 
   void resendSmsCode({required String phoneNumber}) {
     try {
-      otpResend.value=true;
+      otpResend.value = true;
       isForceResend = true;
       smsCode('');
       _firebaseAuth.verifyPhoneNumber(

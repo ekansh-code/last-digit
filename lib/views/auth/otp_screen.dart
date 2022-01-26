@@ -4,7 +4,6 @@ import 'package:last_digit/views/auth/sign_in_sign_up_controller.dart';
 import 'package:pin_code_fields/pin_code_fields.dart';
 
 class OtpScreen extends StatelessWidget {
-  final TextEditingController otpController = TextEditingController();
   final SIgnInSignUpController sIgnInSignUpController = Get.put(SIgnInSignUpController());
   @override
   Widget build(BuildContext context) {
@@ -28,7 +27,7 @@ class OtpScreen extends StatelessWidget {
                 appContext: context,
                 length: 6,
                 onChanged: (value) => {},
-                controller: otpController,
+                controller: sIgnInSignUpController.otpController,
                 keyboardType: TextInputType.phone,
               ),
               const SizedBox(height: 26.0),
@@ -37,7 +36,8 @@ class OtpScreen extends StatelessWidget {
                     ? Center(child: CircularProgressIndicator())
                     : ElevatedButton(
                         onPressed: () {
-                          sIgnInSignUpController.verifyCredential(smsCode: otpController.text);
+                          sIgnInSignUpController.verifyCredential(
+                              smsCode: sIgnInSignUpController.otpController.text);
                         },
                         child: Text('SUBMIT')),
               ),

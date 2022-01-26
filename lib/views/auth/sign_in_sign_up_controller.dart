@@ -6,6 +6,7 @@ import 'package:last_digit/constant/app_route.dart';
 
 class SIgnInSignUpController extends GetxController {
   TextEditingController phoneTextEditingController = TextEditingController();
+  final TextEditingController otpController = TextEditingController();
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
   //Callback for when the user has already previously signed in with this phone number on this device
@@ -53,7 +54,6 @@ class SIgnInSignUpController extends GetxController {
     };
 
     codeAutoRetrievalTimeout = (String verificationId) {
-      DisplaySnackBar(SnackBarMessageType.warning, message: 'Time out please try again');
       isLoading.value = false;
       print("verification code: " + verificationId);
       this.verificationId = verificationId;
@@ -109,6 +109,9 @@ class SIgnInSignUpController extends GetxController {
       if (authCredential.user != null) {
         isLoading.value = false;
         Get.offAllNamed(AppRoutes.homeScreen);
+      } else {
+        DisplaySnackBar(SnackBarMessageType.error, message: 'Please enter valid OTP');
+        isLoading.value = false;
       }
     } on FirebaseAuthException catch (e) {
       DisplaySnackBar(SnackBarMessageType.error, message: 'Something went wrong\n$e');

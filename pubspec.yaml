@@ -39,6 +39,9 @@ dependencies:
   firebase_analytics: ^9.0.1
   pin_code_fields: ^7.3.0
   get: ^4.6.1
+  get_storage: ^2.0.3
+  cached_network_image: ^3.2.0
+  share_plus: ^3.0.4
 dev_dependencies:
   flutter_test:
     sdk: flutter

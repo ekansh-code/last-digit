@@ -36,6 +36,26 @@ ThemeData myThemeData() {
         primary: AppColors.btnTextColor,
       ),
     ),
+    inputDecorationTheme: InputDecorationTheme(
+      // default values for InputDecorator, TextField, and TextFormField
+      focusedBorder: UnderlineInputBorder(
+        borderSide: BorderSide(color: AppColors.appColor),
+      ),
+      enabledBorder: UnderlineInputBorder(
+        borderSide: BorderSide(color: AppColors.appColor),
+      ),
+      disabledBorder: UnderlineInputBorder(
+        borderSide: BorderSide(color: const Color(0xFF707070)),
+      ),
+      labelStyle: TextStyle(
+        fontSize: 14,
+        color: const Color(0xFF707070),
+        height: 1.0,
+      ),
+      hintStyle: TextStyle(
+        color: const Color(0xFF707070),
+      ),
+    ),
     iconTheme: IconThemeData(color: AppColors.iconColor),
   );
 }

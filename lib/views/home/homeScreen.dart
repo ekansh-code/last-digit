@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:last_digit/constant/app_route.dart';
 import 'package:last_digit/views/home/tab_view/all_contest/page_all_contest.dart';
+import 'package:last_digit/views/home/tab_view/my_contest/page_my_contest.dart';
+import 'package:share_plus/share_plus.dart';
 
 class HomeScreen extends StatelessWidget {
   @override
@@ -14,7 +16,7 @@ class HomeScreen extends StatelessWidget {
           automaticallyImplyLeading: false,
           actions: [
             TextButton.icon(
-              onPressed: () {},
+              onPressed: () =>Get.toNamed(AppRoutes.walletHistory),
               icon: Icon(Icons.account_balance_wallet_outlined),
               label: Text(
                 '500',
@@ -28,7 +30,7 @@ class HomeScreen extends StatelessWidget {
             ),
             IconButton(
               constraints: BoxConstraints(),
-              onPressed: () {},
+              onPressed: () {Share.share('check out my website https://flutter.dev.com');},
               icon: Icon(Icons.share_outlined),
             ),
           ],
@@ -37,7 +39,7 @@ class HomeScreen extends StatelessWidget {
             labelStyle: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
             tabs: [
               Tab(text: 'All Contest'),
-              Tab(text: 'My Contest (Live)'),
+              Tab(text: 'My Contest'),
             ],
           ),
           backgroundColor: Color(0xFFFFEBEE),
@@ -45,7 +47,7 @@ class HomeScreen extends StatelessWidget {
         body: TabBarView(
           children: [
             AllContestScreen(),
-            Text('2'),
+            MyContestScreen(),
           ],
         ),
       ),

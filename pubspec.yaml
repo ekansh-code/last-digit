@@ -43,6 +43,8 @@ dependencies:
   get_storage: ^2.0.3
   cached_network_image: ^3.2.0
   share_plus: ^3.0.4
+  image_picker: ^0.8.4+8
+  firebase_storage: ^10.2.7
 dev_dependencies:
   flutter_test:
     sdk: flutter

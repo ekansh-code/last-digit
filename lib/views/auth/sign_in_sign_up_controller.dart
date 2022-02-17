@@ -1,14 +1,20 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 import 'package:last_digit/common/snack_bar.dart';
 import 'package:last_digit/constant/app_route.dart';
+import 'package:last_digit/models/user_model.dart';
+import 'package:last_digit/services/local_storage.dart';
+import 'package:last_digit/services/user.dart';
 
 class SIgnInSignUpController extends GetxController {
   TextEditingController phoneTextEditingController = TextEditingController();
   final TextEditingController otpController = TextEditingController();
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-
+  final FirebaseFirestore firebaseFirestore = FirebaseFirestore.instance;
+  final LocalStorage _localStorage = LocalStorage();
+  late final UserModel userModel;
   //Callback for when the user has already previously signed in with this phone number on this device
   late final PhoneVerificationCompleted verificationCompleted;
 
@@ -80,6 +86,8 @@ class SIgnInSignUpController extends GetxController {
           verificationFailed: verificationFailed,
           codeSent: codeSent,
           codeAutoRetrievalTimeout: codeAutoRetrievalTimeout);
+      // // first_name, last_name, phone_num, city
+      // _user = UserModel('', '', phoneNumber, '');
     } catch (e) {
       DisplaySnackBar(SnackBarMessageType.error, message: '$e');
       isLoading.value = false;
@@ -107,6 +115,16 @@ class SIgnInSignUpController extends GetxController {
     try {
       final authCredential = await _firebaseAuth.signInWithCredential(phoneAuthCredential);
       if (authCredential.user != null) {
+        userModel = UserModel(
+            firstName: '',
+            lastName: '',
+            city: '',
+            date: DateTime.now(),
+            phoneNumber: phoneTextEditingController.text,
+            walletBalance: 0,
+            transactions: []);
+        await addUser(userModel);// add user to fireStore
+        _localStorage.saveUserDetails(userModel);
         isLoading.value = false;
         Get.offAllNamed(AppRoutes.homeScreen);
       } else {

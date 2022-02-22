@@ -1,73 +1,70 @@
-// To parse this JSON data, do
-//
-//     final userModel = userModelFromJson(jsonString);
-
-import 'dart:convert';
-
-UserModel userModelFromJson(String str) => UserModel.fromJson(json.decode(str));
-
-String userModelToJson(UserModel data) => json.encode(data.toJson());
-
 class UserModel {
   UserModel({
-   required this.firstName,
-   required this.lastName,
-   required this.city,
-   required this.date,
-   required this.phoneNumber,
-   required this.walletBalance,
-   required this.transactions,
+    required this.firstName,
+    required this.lastName,
+    required this.city,
+    required this.date,
+    required this.phoneNumber,
+    required this.walletBalance,
+    this.transactions,
   });
+  UserModel.withId(this.id, this.firstName, this.lastName, this.city, this.date, this.phoneNumber,
+      this.walletBalance,
+      [this.transactions]);
 
-    String firstName;
-    String lastName;
-    String city;
-    DateTime date;
-    String phoneNumber;
-    int walletBalance;
-    List<Transaction> transactions;
+  int? id;
+  String firstName = '';
+  String lastName = '';
+  String city = '';
+  DateTime date = DateTime.now();
+  String phoneNumber = '';
+  int walletBalance = 0;
+  List<Transactions>? transactions;
 
-  factory UserModel.fromJson(Map<String, dynamic> json) => UserModel(
-    firstName: json["first_name"],
-    lastName: json["last_name"],
-    city: json["city"],
-    date: json["date"],
-    phoneNumber: json["phone_number"],
-    walletBalance: json["wallet_balance"],
-    transactions: List<Transaction>.from(json["transactions"].map((x) => Transaction.fromJson(x))),
-  );
+  // Convert UserObject to Map object
+  Map<String, dynamic> toMap() {
+    var map = Map<String, dynamic>();
+    map["first_name"] = firstName;
+    map["last_name"] = lastName;
+    map["city"] = city;
+    map["date"] = date;
+    map["phone_number"] = phoneNumber;
+    map["wallet_balance"] = walletBalance;
+    return map;
+  }
 
-  Map<String, dynamic> toJson() => {
-    "first_name": firstName,
-    "last_name": lastName,
-    "city": city,
-    "date": date,
-    "phone_number": phoneNumber,
-    "wallet_balance": walletBalance,
-    "transactions": List<dynamic>.from(transactions.map((x) => x.toJson())),
-  };
+  UserModel.fromMapObject(Map<String, dynamic> map) {
+    firstName = map["first_name"];
+    lastName = map["last_name"];
+    city = map["city"];
+    date = map["date"];
+    phoneNumber = map["phone_number"];
+    walletBalance = map["wallet_balance"];
+  }
 }
 
-class Transaction {
-  Transaction({
-   required this.amount,
-   required this.date,
-   required this.isAdded,
+class Transactions {
+  Transactions({
+    required this.amount,
+    required this.date,
+    required this.isAdded,
   });
 
-  int amount;
-  String date;
-  bool isAdded;
+  int amount = 0;
+  DateTime date = DateTime.now();
+  bool? isAdded;
 
-  factory Transaction.fromJson(Map<String, dynamic> json) => Transaction(
-    amount: json["amount"],
-    date: json["date"],
-    isAdded: json["isAdded"],
-  );
+  Map<String, dynamic> toMap() {
+    var map = Map<String, dynamic>();
+    map["amount"] = amount;
+    map["date"] = date;
+    map["isAdded"] = isAdded;
+    return map;
+  }
 
-  Map<String, dynamic> toJson() => {
-    "amount": amount,
-    "date": date,
-    "isAdded": isAdded,
-  };
+  Transactions.fromMapObject(Map<String, dynamic> map) {
+    amount = map["amount"];
+    date = map["map"];
+    isAdded = map["isAdded"];
+  }
 }

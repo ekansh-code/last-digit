@@ -1,0 +1,82 @@
+{
+  "project_info": {
+    "project_number": "517661278650",
+    "project_id": "last-digit-abd46",
+    "storage_bucket": "last-digit-abd46.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:517661278650:android:f860c0ed4df60decce9d83",
+        "android_client_info": {
+          "package_name": "com.ekanshcode.last_digit"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "517661278650-6ghd99k51kegddt9pvfvr1kokj2b0pbp.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyClYJf27osPvbyZ4iFZ43r0OULqnfX_i8k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "517661278650-6ghd99k51kegddt9pvfvr1kokj2b0pbp.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "517661278650-7t03unagldusgo2kjoonbemv9512ejqa.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.lastdigit.app"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:517661278650:android:7ea4f6df74b45893ce9d83",
+        "android_client_info": {
+          "package_name": "com.last_digit.last_digit"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "517661278650-6ghd99k51kegddt9pvfvr1kokj2b0pbp.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyClYJf27osPvbyZ4iFZ43r0OULqnfX_i8k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "517661278650-6ghd99k51kegddt9pvfvr1kokj2b0pbp.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "517661278650-7t03unagldusgo2kjoonbemv9512ejqa.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.lastdigit.app"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

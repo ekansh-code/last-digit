@@ -42,11 +42,13 @@ class _DigitSelectionScreenState extends State<DigitSelectionScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Select Digit'),
-      ),
-      body: Obx(() {
+    return SafeArea(
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Select Digit'),
+        ),
+        resizeToAvoidBottomInset: true,
+        body: Obx(() {
         final contest = _contestController.contests.firstWhereOrNull(
           (c) => c.id == widget.contestId,
         );
@@ -68,7 +70,12 @@ class _DigitSelectionScreenState extends State<DigitSelectionScreen> {
         final canJoin = !isStopTimePassed && !hasInsufficientBalance && !contest.isFull;
 
         return SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.only(
+            left: 16,
+            right: 16,
+            top: 16,
+            bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -342,6 +349,7 @@ class _DigitSelectionScreenState extends State<DigitSelectionScreen> {
           ),
         );
       }),
+      ),
     );
   }
 

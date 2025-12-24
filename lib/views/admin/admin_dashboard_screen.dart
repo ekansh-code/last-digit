@@ -64,38 +64,40 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Admin Dashboard'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: () => _authController.signOut(),
+    return SafeArea(
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Admin Dashboard'),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.logout),
+              onPressed: () => _authController.signOut(),
+            ),
+          ],
+          bottom: TabBar(
+            controller: _tabController,
+            isScrollable: true,
+            tabs: const [
+              Tab(text: 'Users', icon: Icon(Icons.people)),
+              Tab(text: 'Matches', icon: Icon(Icons.sports_cricket)),
+              Tab(text: 'Completed Matches', icon: Icon(Icons.check_circle)),
+              Tab(text: 'Contests', icon: Icon(Icons.emoji_events)),
+              Tab(text: 'Completed Contests', icon: Icon(Icons.emoji_events)),
+              Tab(text: 'Create', icon: Icon(Icons.add_circle)),
+            ],
           ),
-        ],
-        bottom: TabBar(
+        ),
+        body: TabBarView(
           controller: _tabController,
-          isScrollable: true,
-          tabs: const [
-            Tab(text: 'Users', icon: Icon(Icons.people)),
-            Tab(text: 'Matches', icon: Icon(Icons.sports_cricket)),
-            Tab(text: 'Completed Matches', icon: Icon(Icons.check_circle)),
-            Tab(text: 'Contests', icon: Icon(Icons.emoji_events)),
-            Tab(text: 'Completed Contests', icon: Icon(Icons.emoji_events)),
-            Tab(text: 'Create', icon: Icon(Icons.add_circle)),
+          children: [
+            _buildUsersTab(),
+            _buildMatchesTab(),
+            _buildCompletedMatchesTab(),
+            _buildContestsTab(),
+            _buildCompletedContestsTab(),
+            _buildCreateTab(),
           ],
         ),
-      ),
-      body: TabBarView(
-        controller: _tabController,
-        children: [
-          _buildUsersTab(),
-          _buildMatchesTab(),
-          _buildCompletedMatchesTab(),
-          _buildContestsTab(),
-          _buildCompletedContestsTab(),
-          _buildCreateTab(),
-        ],
       ),
     );
   }
@@ -187,6 +189,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                         icon: const Icon(Icons.add),
                         label: const Text('Add Money'),
                         style: ElevatedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                          minimumSize: const Size(0, 44),
                           backgroundColor: Colors.green,
                           foregroundColor: Colors.white,
                         ),
@@ -219,6 +223,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
         actions: [
           TextButton(
             onPressed: () => Get.back(),
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+              minimumSize: const Size(0, 44),
+            ),
             child: const Text('Cancel'),
           ),
           ElevatedButton(
@@ -231,6 +239,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                 SnackbarHelper.showError(message: 'Please enter a valid amount');
               }
             },
+            style: ElevatedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
+              minimumSize: const Size(0, 44),
+              backgroundColor: Colors.green,
+              foregroundColor: Colors.white,
+            ),
             child: const Text('Add'),
           ),
         ],
@@ -258,6 +272,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                 onPressed: () => Get.to(() => const CreateMatchScreen()),
                 icon: const Icon(Icons.add),
                 label: const Text('Create Match'),
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                  minimumSize: const Size(0, 44),
+                  backgroundColor: Colors.green,
+                  foregroundColor: Colors.white,
+                ),
               ),
             ],
           ),
@@ -274,7 +294,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
               icon: const Icon(Icons.add),
               label: const Text('Create New Match'),
               style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 12),
+                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                minimumSize: const Size(0, 44),
                 backgroundColor: Colors.green,
                 foregroundColor: Colors.white,
               ),
@@ -389,6 +410,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                             fontWeight: FontWeight.bold,
                             color: Colors.black87,
                           ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                         ),
                         const SizedBox(height: 4),
                         // Teams
@@ -398,35 +421,50 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                             fontSize: 14,
                             color: Colors.grey[700],
                           ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ],
                     ),
                   ),
-                  // Status Badge
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: statusBgColor,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: statusColor, width: 1.5),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(statusIcon, size: 16, color: statusColor),
-                        const SizedBox(width: 4),
-                        Text(
-                          statusText,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: statusColor,
+                  // Status Badge (Tappable for Upcoming/Live toggle)
+                  GestureDetector(
+                    onTap: match.status != 'completed' && showCompleteAction
+                        ? () => _adminController.toggleMatchStatus(match.id)
+                        : null,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: statusBgColor,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: statusColor, width: 1.5),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(statusIcon, size: 16, color: statusColor),
+                          const SizedBox(width: 4),
+                          Text(
+                            statusText,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: statusColor,
+                            ),
                           ),
-                        ),
-                      ],
+                          if (match.status != 'completed' && showCompleteAction)
+                            const SizedBox(width: 4),
+                          if (match.status != 'completed' && showCompleteAction)
+                            Icon(
+                              Icons.swap_horiz,
+                              size: 12,
+                              color: statusColor,
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -457,9 +495,25 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
               ),
               const SizedBox(height: 12),
               
-              // Action Buttons Row
-              Row(
+              // Action Buttons Row - Wrap for small screens
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
                 children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () {
+                        _matchController.selectMatch(match);
+                        Get.toNamed(AppRoutes.matchDetails, arguments: match.id);
+                      },
+                      icon: const Icon(Icons.edit, size: 18),
+                      label: const Text('Edit Scores'),
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                        minimumSize: const Size(0, 44),
+                      ),
+                    ),
+                  ),
                   Expanded(
                     child: OutlinedButton.icon(
                       onPressed: () {
@@ -469,25 +523,25 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                       icon: const Icon(Icons.emoji_events, size: 18),
                       label: const Text('View Contests'),
                       style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                        minimumSize: const Size(0, 44),
                       ),
                     ),
                   ),
-                  if (showCompleteAction && match.status != 'completed') ...[
-                    const SizedBox(width: 8),
+                  if (showCompleteAction && match.status != 'completed')
                     Expanded(
                       child: ElevatedButton.icon(
                         onPressed: () => _showCompleteMatchDialog(match),
                         icon: const Icon(Icons.check_circle, size: 18),
                         label: const Text('Complete'),
                         style: ElevatedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                          minimumSize: const Size(0, 44),
                           backgroundColor: Colors.green,
                           foregroundColor: Colors.white,
                         ),
                       ),
                     ),
-                  ],
                 ],
               ),
             ],
@@ -560,6 +614,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
               _adminController.completeMatch(match.id);
             },
             style: ElevatedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
+              minimumSize: const Size(0, 44),
               backgroundColor: Colors.green,
               foregroundColor: Colors.white,
             ),
@@ -590,6 +646,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                 onPressed: () => Get.to(() => const CreateContestScreen()),
                 icon: const Icon(Icons.add),
                 label: const Text('Create Contest'),
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                  minimumSize: const Size(0, 44),
+                  backgroundColor: Colors.purple,
+                  foregroundColor: Colors.white,
+                ),
               ),
             ],
           ),
@@ -606,7 +668,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
               icon: const Icon(Icons.add),
               label: const Text('Create New Contest'),
               style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 12),
+                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                minimumSize: const Size(0, 44),
                 backgroundColor: Colors.purple,
                 foregroundColor: Colors.white,
               ),
@@ -711,13 +774,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
       ),
       child: InkWell(
         onTap: () {
-          // Navigate to contest list for this match to see contest details
-          final matchForContest = match ?? _matchController.matches.firstWhereOrNull((m) => m.id == contest.matchId);
-          if (matchForContest != null) {
-            _matchController.selectMatch(matchForContest);
-          }
+          // Navigate to contest details page
           _contestController.selectContest(contest);
-          Get.toNamed(AppRoutes.contestList, arguments: contest.matchId);
+          Get.toNamed(AppRoutes.contestDetails, arguments: contest.id);
         },
         borderRadius: BorderRadius.circular(12),
         child: Padding(
@@ -732,26 +791,47 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          'Contest ID',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.grey[600],
-                            fontWeight: FontWeight.w500,
-                          ),
+                        Row(
+                          children: [
+                            Icon(Icons.tag, size: 14, color: Colors.grey[600]),
+                            const SizedBox(width: 4),
+                            Text(
+                              'Contest ID',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.grey[600],
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          contest.id.substring(0, 8).toUpperCase(),
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.black87,
+                        const SizedBox(height: 4),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.purple.shade50,
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(color: Colors.purple.shade200, width: 1),
+                          ),
+                          child: Text(
+                            contest.id.toUpperCase(),
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.purple[900],
+                              letterSpacing: 0.5,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       ],
                     ),
                   ),
+                  const SizedBox(width: 8),
                   // Status Badge
                   Container(
                     padding: const EdgeInsets.symmetric(
@@ -776,29 +856,191 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
               ),
               const SizedBox(height: 12),
               
-              // Match Title
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.blue.shade50,
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.sports_cricket, size: 14, color: Colors.blue[700]),
-                    const SizedBox(width: 6),
-                    Expanded(
+              // Match ID
+              Row(
+                children: [
+                  Icon(Icons.fingerprint, size: 14, color: Colors.grey[600]),
+                  const SizedBox(width: 4),
+                  Text(
+                    'Match ID:',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Colors.grey[600],
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade100,
+                        borderRadius: BorderRadius.circular(4),
+                        border: Border.all(color: Colors.grey.shade300, width: 1),
+                      ),
                       child: Text(
-                        matchTitle,
+                        contest.matchId.toUpperCase(),
                         style: TextStyle(
-                          fontSize: 13,
+                          fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: Colors.blue[900],
+                          color: Colors.grey[800],
+                          letterSpacing: 0.3,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              
+              // Match Title with Teams and Navigation Button
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: Colors.blue.shade50,
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: Colors.blue.shade200, width: 1),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Match Name (if available)
+                    if (match != null && match.matchName.isNotEmpty) ...[
+                      Row(
+                        children: [
+                          Icon(Icons.sports_cricket, size: 14, color: Colors.blue[700]),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              match.matchName,
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.blue[900],
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          // Navigate to Match Button
+                          InkWell(
+                            onTap: () {
+                              _matchController.selectMatch(match);
+                              Get.toNamed(AppRoutes.matchDetails, arguments: match.id);
+                            },
+                            borderRadius: BorderRadius.circular(20),
+                            child: Container(
+                              padding: const EdgeInsets.all(6),
+                              decoration: BoxDecoration(
+                                color: Colors.blue.shade100,
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: Colors.blue.shade300, width: 1),
+                              ),
+                              child: Icon(
+                                Icons.arrow_forward_ios,
+                                size: 14,
+                                color: Colors.blue[700],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                    // Teams Display
+                    if (match != null) ...[
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              match.team1,
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.blue[900],
+                              ),
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            child: Text(
+                              'VS',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.blue[600],
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            child: Text(
+                              match.team2,
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.blue[900],
+                              ),
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          if (match.matchName.isEmpty) ...[
+                            const SizedBox(width: 8),
+                            // Navigate to Match Button (when no match name)
+                            InkWell(
+                              onTap: () {
+                                _matchController.selectMatch(match);
+                                Get.toNamed(AppRoutes.matchDetails, arguments: match.id);
+                              },
+                              borderRadius: BorderRadius.circular(20),
+                              child: Container(
+                                padding: const EdgeInsets.all(6),
+                                decoration: BoxDecoration(
+                                  color: Colors.blue.shade100,
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(color: Colors.blue.shade300, width: 1),
+                                ),
+                                child: Icon(
+                                  Icons.arrow_forward_ios,
+                                  size: 14,
+                                  color: Colors.blue[700],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ] else ...[
+                      // Fallback when match is null
+                      Row(
+                        children: [
+                          Icon(Icons.sports_cricket, size: 14, color: Colors.blue[700]),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              matchTitle,
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.blue[900],
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -931,7 +1173,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
               icon: const Icon(Icons.sports_cricket),
               label: const Text('Create Match'),
               style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 16),
+                padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                minimumSize: const Size(0, 48),
                 backgroundColor: Colors.green,
                 foregroundColor: Colors.white,
               ),
@@ -945,7 +1188,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
               icon: const Icon(Icons.emoji_events),
               label: const Text('Create Contest'),
               style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 16),
+                padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                minimumSize: const Size(0, 48),
                 backgroundColor: Colors.purple,
                 foregroundColor: Colors.white,
               ),

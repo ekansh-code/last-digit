@@ -7,25 +7,37 @@ import '../contests/digit_selection_screen.dart';
 
 /// Contest List Screen
 /// Shows all contests for a selected match
-class ContestListScreen extends StatelessWidget {
+class ContestListScreen extends StatefulWidget {
   final String matchId;
 
   ContestListScreen({super.key, required this.matchId});
 
+  @override
+  State<ContestListScreen> createState() => _ContestListScreenState();
+}
+
+class _ContestListScreenState extends State<ContestListScreen> {
   final ContestController _contestController = Get.find<ContestController>();
   final MatchController _matchController = Get.find<MatchController>();
+  bool _hasLoaded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Load contests and matches only once
+    if (!_hasLoaded) {
+      _matchController.loadMatches();
+      _contestController.loadContestsForMatch(widget.matchId);
+      _hasLoaded = true;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    // Load contests for this match
-    _contestController.loadContestsForMatch(matchId);
-    // Ensure matches are loaded
-    _matchController.loadMatches();
-
     return Scaffold(
       appBar: AppBar(
         title: Obx(() {
-          final match = _matchController.getMatchById(matchId);
+          final match = _matchController.getMatchById(widget.matchId);
           return Text(match != null
               ? '${match.team1} vs ${match.team2}'
               : 'Contests');
@@ -93,6 +105,40 @@ class ContestListScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Match Name (Prominent)
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: Colors.blue.shade50,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.blue.shade200),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.sports_cricket, size: 18, color: Colors.blue[700]),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        match != null
+                            ? (match.matchName.isNotEmpty
+                                ? match.matchName
+                                : '${match.team1} vs ${match.team2}')
+                            : _matchController.getMatchNameById(contest.matchId) ?? 
+                               'Match ${contest.matchId.substring(0, 8)}',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.blue[900],
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              
               // Contest ID
               Row(
                 children: [
@@ -156,21 +202,32 @@ class ContestListScreen extends StatelessWidget {
               ),
               const SizedBox(height: 12),
 
-              // Slots Info
-              Row(
+              // Slots Info - Wrap for small screens
+              Wrap(
+                spacing: 16,
+                runSpacing: 8,
                 children: [
-                  const Icon(Icons.people, size: 20, color: Colors.blue),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Slots: $slotsFilled/${contest.totalSlots}',
-                    style: const TextStyle(fontSize: 14),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.people, size: 20, color: Colors.blue),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Slots: $slotsFilled/${contest.totalSlots}',
+                        style: const TextStyle(fontSize: 14),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 16),
-                  const Icon(Icons.numbers, size: 20, color: Colors.purple),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Available Digits: ${availableDigits.length}',
-                    style: const TextStyle(fontSize: 14),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.numbers, size: 20, color: Colors.purple),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Available: ${availableDigits.length}',
+                        style: const TextStyle(fontSize: 14),
+                      ),
+                    ],
                   ),
                 ],
               ),

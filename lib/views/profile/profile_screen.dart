@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../controllers/profile_controller.dart';
 import '../../controllers/auth_controller.dart';
-import '../../controllers/wallet_controller.dart';
 
 /// Profile Screen
 /// User profile management
@@ -11,17 +10,15 @@ class ProfileScreen extends StatelessWidget {
 
   final ProfileController _profileController = Get.find<ProfileController>();
   final AuthController _authController = Get.find<AuthController>();
-  final WalletController _walletController = Get.find<WalletController>();
 
   @override
   Widget build(BuildContext context) {
-    _walletController.loadTransactions();
-
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Profile'),
-      ),
-      body: Obx(() {
+    return SafeArea(
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Profile'),
+        ),
+        body: Obx(() {
         final user = _authController.currentUserModel.value;
         if (user == null) {
           return const Center(child: CircularProgressIndicator());
@@ -91,75 +88,20 @@ class ProfileScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 24),
-
-              // Transaction History
-              const Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  'Transaction History',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
+              
+              // Email (read-only)
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: _buildInfoRow(
+                    'Email',
+                    _authController.currentUser.value?.email ?? 'No email',
+                    Icons.email,
+                    null,
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
-              Obx(() {
-                final transactions = _walletController.transactions;
-                if (transactions.isEmpty) {
-                  return const Card(
-                    child: Padding(
-                      padding: EdgeInsets.all(32),
-                      child: Center(
-                        child: Text(
-                          'No transactions yet',
-                          style: TextStyle(color: Colors.grey),
-                        ),
-                      ),
-                    ),
-                  );
-                }
-
-                return ListView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: transactions.length,
-                  itemBuilder: (context, index) {
-                    final transaction = transactions[index];
-                    return Card(
-                      margin: const EdgeInsets.only(bottom: 8),
-                      child: ListTile(
-                        leading: CircleAvatar(
-                          backgroundColor: transaction.type == 'credit'
-                              ? Colors.green
-                              : Colors.red,
-                          child: Icon(
-                            transaction.type == 'credit'
-                                ? Icons.add
-                                : Icons.remove,
-                            color: Colors.white,
-                          ),
-                        ),
-                        title: Text(transaction.description),
-                        subtitle: Text(
-                          transaction.createdAt.toString().substring(0, 16),
-                        ),
-                        trailing: Text(
-                          '${transaction.type == 'credit' ? '+' : '-'}₹${transaction.amount.toStringAsFixed(2)}',
-                          style: TextStyle(
-                            color: transaction.type == 'credit'
-                                ? Colors.green
-                                : Colors.red,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    );
-                  },
-                );
-              }),
-
-              const SizedBox(height: 24),
+              const SizedBox(height: 16),
 
               // Sign Out Button
               SizedBox(
@@ -187,29 +129,6 @@ class ProfileScreen extends StatelessWidget {
           ),
         );
       }),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: 2,
-        onTap: (index) {
-          if (index == 0) {
-            Get.offAllNamed('/home');
-          } else if (index == 1) {
-            Get.toNamed('/my-contests');
-          }
-        },
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home),
-            label: 'Home',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.emoji_events),
-            label: 'My Contests',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person),
-            label: 'Profile',
-          ),
-        ],
       ),
     );
   }

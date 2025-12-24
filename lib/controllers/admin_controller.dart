@@ -134,7 +134,15 @@ class AdminController extends GetxController {
       // Set tab index to Matches tab (index 1)
       selectedTabIndex.value = 1;
       
+      // Show success snackbar
       SnackbarHelper.showSuccess(message: 'Match created successfully!');
+      
+      // Wait a moment for snackbar to appear, then navigate back
+      await Future.delayed(const Duration(milliseconds: 500));
+      
+      // Navigate back to admin dashboard
+      Get.back();
+      
       isLoading.value = false;
     } catch (e) {
       isLoading.value = false;
@@ -205,7 +213,15 @@ class AdminController extends GetxController {
       // Set tab index to Contests tab (index 3)
       selectedTabIndex.value = 3;
       
+      // Show success snackbar
       SnackbarHelper.showSuccess(message: 'Contest created successfully!');
+      
+      // Wait a moment for snackbar to appear, then navigate back
+      await Future.delayed(const Duration(milliseconds: 500));
+      
+      // Navigate back to admin dashboard
+      Get.back();
+      
       isLoading.value = false;
     } catch (e) {
       isLoading.value = false;
@@ -236,11 +252,161 @@ class AdminController extends GetxController {
       final updatedMatch = match.copyWith(status: status);
       await _firestoreService.updateMatch(updatedMatch);
 
-      SnackbarHelper.showSuccess(message: 'Match status updated');
+      // Refresh matches list
+      _matchController.loadMatches();
+
+      SnackbarHelper.showSuccess(message: 'Match status updated successfully');
     } catch (e) {
       SnackbarHelper.showError(message: e.toString().replaceAll('Exception: ', ''));
     } finally {
       isLoading.value = false;
+    }
+  }
+
+  /// Toggle match status between Upcoming and Live
+  Future<void> toggleMatchStatus(String matchId) async {
+    try {
+      isLoading.value = true;
+
+      // Verify admin access
+      final isAdmin = await checkAdminAccess();
+      if (!isAdmin) {
+        throw Exception('Unauthorized: Admin access required');
+      }
+
+      final match = await _firestoreService.getMatch(matchId);
+      if (match == null) {
+        throw Exception('Match not found');
+      }
+
+      // Cannot toggle completed matches
+      if (match.status == 'completed') {
+        throw Exception('Cannot toggle status of completed matches');
+      }
+
+      // Toggle between upcoming and live
+      final newStatus = match.status == 'upcoming' ? 'live' : 'upcoming';
+      final updatedMatch = match.copyWith(status: newStatus);
+      await _firestoreService.updateMatch(updatedMatch);
+
+      // Refresh matches list
+      _matchController.loadMatches();
+
+      SnackbarHelper.showSuccess(
+        message: 'Match status changed to ${newStatus.toUpperCase()}',
+      );
+    } catch (e) {
+      SnackbarHelper.showError(message: e.toString().replaceAll('Exception: ', ''));
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  /// Update match scores and calculate results
+  Future<void> updateMatchScores({
+    required String matchId,
+    required int inning1Score,
+    int? inning2Score,
+  }) async {
+    try {
+      isLoading.value = true;
+
+      // Verify admin access
+      final isAdmin = await checkAdminAccess();
+      if (!isAdmin) {
+        throw Exception('Unauthorized: Admin access required');
+      }
+
+      // Get match
+      final match = await _firestoreService.getMatch(matchId);
+      if (match == null) {
+        throw Exception('Match not found');
+      }
+
+      // Update match with scores
+      final updatedMatch = match.copyWith(
+        inning1Score: inning1Score,
+        inning2Score: inning2Score,
+        scoreUpdatedAt: DateTime.now(),
+      );
+      await _firestoreService.updateMatch(updatedMatch);
+
+      // Calculate and update results for all participants
+      await _calculateAndUpdateResults(matchId, inning1Score, inning2Score);
+
+      // Refresh matches list and user contests (for real-time updates)
+      _matchController.loadMatches();
+      // Reload user contests if any user is viewing their contests
+      // This will be handled by the stream subscription automatically
+
+      SnackbarHelper.showSuccess(
+        message: 'Scores updated and results calculated successfully',
+      );
+    } catch (e) {
+      SnackbarHelper.showError(
+        message: e.toString().replaceAll('Exception: ', ''),
+      );
+      rethrow;
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  /// Calculate results for all participants in a match
+  Future<void> _calculateAndUpdateResults(
+    String matchId,
+    int inning1Score,
+    int? inning2Score,
+  ) async {
+    try {
+      // Get all participants for this match
+      final participants = await _firestoreService.getParticipantsByMatchId(matchId);
+
+      if (participants.isEmpty) {
+        return; // No participants to calculate
+      }
+
+      // Calculate winning digits
+      final winningDigit1 = inning1Score % 10;
+      final winningDigit2 = inning2Score != null ? inning2Score % 10 : null;
+
+      // Prepare batch updates
+      final updates = <Map<String, dynamic>>[];
+
+      for (final participant in participants) {
+        int? inningScore;
+        int? winningDigit;
+        String result;
+
+        if (participant.selectedInning == 1) {
+          // Participant selected inning 1
+          inningScore = inning1Score;
+          winningDigit = winningDigit1;
+          result = participant.selectedDigit == winningDigit1 ? 'won' : 'lost';
+        } else if (participant.selectedInning == 2 && inning2Score != null) {
+          // Participant selected inning 2 and score exists
+          inningScore = inning2Score;
+          winningDigit = winningDigit2!;
+          result = participant.selectedDigit == winningDigit2 ? 'won' : 'lost';
+        } else {
+          // Inning 2 score not available yet
+          result = 'pending';
+        }
+
+        updates.add({
+          'participantId': participant.id,
+          'result': result,
+          'inningScore': inningScore,
+          'winningDigit': winningDigit,
+        });
+      }
+
+      // Batch update all participants
+      if (updates.isNotEmpty) {
+        await _firestoreService.batchUpdateParticipantResults(updates);
+      }
+    } catch (e) {
+      throw Exception('Failed to calculate results: ${e.toString()}');
     }
   }
 
@@ -259,6 +425,15 @@ class AdminController extends GetxController {
       final match = await _firestoreService.getMatch(matchId);
       if (match == null) {
         throw Exception('Match not found');
+      }
+
+      // If scores exist, calculate results before completing
+      if (match.inning1Score != null) {
+        await _calculateAndUpdateResults(
+          matchId,
+          match.inning1Score!,
+          match.inning2Score,
+        );
       }
 
       // Mark match as completed

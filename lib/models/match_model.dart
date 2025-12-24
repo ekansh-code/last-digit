@@ -14,6 +14,9 @@ class MatchModel {
   final int? team2Wickets;
   final int? currentInning; // 1 or 2
   final int? currentInningScore; // Last digit of current inning score
+  final int? inning1Score; // Score of inning 1
+  final int? inning2Score; // Score of inning 2
+  final DateTime? scoreUpdatedAt; // When scores were last updated
   final DateTime createdAt;
 
   MatchModel({
@@ -30,6 +33,9 @@ class MatchModel {
     this.team2Wickets,
     this.currentInning,
     this.currentInningScore,
+    this.inning1Score,
+    this.inning2Score,
+    this.scoreUpdatedAt,
     required this.createdAt,
   });
 
@@ -51,6 +57,9 @@ class MatchModel {
       'team2Wickets': team2Wickets,
       'currentInning': currentInning,
       'currentInningScore': currentInningScore,
+      'inning1Score': inning1Score,
+      'inning2Score': inning2Score,
+      'scoreUpdatedAt': scoreUpdatedAt?.toIso8601String(),
       'createdAt': createdAt.toIso8601String(),
     };
   }
@@ -76,6 +85,11 @@ class MatchModel {
       team2Wickets: map['team2Wickets'],
       currentInning: map['currentInning'],
       currentInningScore: map['currentInningScore'],
+      inning1Score: map['inning1Score'],
+      inning2Score: map['inning2Score'],
+      scoreUpdatedAt: map['scoreUpdatedAt'] != null
+          ? DateTime.parse(map['scoreUpdatedAt'])
+          : null,
       createdAt: map['createdAt'] != null
           ? DateTime.parse(map['createdAt'])
           : DateTime.now(),
@@ -96,6 +110,9 @@ class MatchModel {
     int? team2Wickets,
     int? currentInning,
     int? currentInningScore,
+    int? inning1Score,
+    int? inning2Score,
+    DateTime? scoreUpdatedAt,
     DateTime? createdAt,
   }) {
     return MatchModel(
@@ -112,6 +129,9 @@ class MatchModel {
       team2Wickets: team2Wickets ?? this.team2Wickets,
       currentInning: currentInning ?? this.currentInning,
       currentInningScore: currentInningScore ?? this.currentInningScore,
+      inning1Score: inning1Score ?? this.inning1Score,
+      inning2Score: inning2Score ?? this.inning2Score,
+      scoreUpdatedAt: scoreUpdatedAt ?? this.scoreUpdatedAt,
       createdAt: createdAt ?? this.createdAt,
     );
   }

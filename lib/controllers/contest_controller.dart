@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'package:get/get.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../models/contest_model.dart';
 import '../models/contest_participant_model.dart';
 import '../services/firestore_service.dart';
@@ -19,13 +21,54 @@ class ContestController extends GetxController {
   RxList<ContestModel> allContests = <ContestModel>[].obs; // All contests for admin
   Rx<ContestModel?> selectedContest = Rx<ContestModel?>(null);
   RxList<ContestParticipantModel> participants = <ContestParticipantModel>[].obs;
+  RxList<ContestParticipantModel> userContests = <ContestParticipantModel>[].obs; // User's joined contests
   Rx<bool> isLoading = false.obs;
+  
+  // Stream subscriptions to manage
+  StreamSubscription<List<ContestModel>>? _contestsSubscription;
+  StreamSubscription<List<ContestModel>>? _allContestsSubscription;
+  StreamSubscription<List<ContestParticipantModel>>? _participantsSubscription;
+  StreamSubscription<List<ContestParticipantModel>>? _userContestsSubscription;
+
+  @override
+  void onInit() {
+    super.onInit();
+    // Listen to auth state changes to load/clear user contests
+    ever(_authController.currentUser, (User? user) {
+      if (user != null) {
+        // User logged in, load their contests
+        loadUserContests();
+      } else {
+        // User logged out, clear contests
+        userContests.clear();
+        _userContestsSubscription?.cancel();
+      }
+    });
+  }
+
+  @override
+  void onClose() {
+    _contestsSubscription?.cancel();
+    _allContestsSubscription?.cancel();
+    _participantsSubscription?.cancel();
+    _userContestsSubscription?.cancel();
+    super.onClose();
+  }
 
   /// Load contests for a match
   void loadContestsForMatch(String matchId) {
+    // Cancel existing subscription if any
+    _contestsSubscription?.cancel();
+    
     try {
-      _firestoreService.getContestsByMatchId(matchId).listen((contestsList) {
+      _contestsSubscription = _firestoreService
+          .getContestsByMatchId(matchId)
+          .listen((contestsList) {
         contests.value = contestsList;
+      }, onError: (error) {
+        SnackbarHelper.showError(
+          message: 'Failed to load contests: ${error.toString()}',
+        );
       });
     } catch (e) {
       SnackbarHelper.showError(message: 'Failed to load contests');
@@ -34,9 +77,18 @@ class ContestController extends GetxController {
 
   /// Load all contests (for admin dashboard)
   void loadAllContests() {
+    // Cancel existing subscription if any
+    _allContestsSubscription?.cancel();
+    
     try {
-      _firestoreService.getAllContests().listen((contestsList) {
+      _allContestsSubscription = _firestoreService
+          .getAllContests()
+          .listen((contestsList) {
         allContests.value = contestsList;
+      }, onError: (error) {
+        SnackbarHelper.showError(
+          message: 'Failed to load all contests: ${error.toString()}',
+        );
       });
     } catch (e) {
       SnackbarHelper.showError(message: 'Failed to load all contests');
@@ -50,9 +102,18 @@ class ContestController extends GetxController {
 
   /// Load participants for a contest
   void loadParticipantsForContest(String contestId) {
+    // Cancel existing subscription if any
+    _participantsSubscription?.cancel();
+    
     try {
-      _firestoreService.getContestParticipants(contestId).listen((participantsList) {
+      _participantsSubscription = _firestoreService
+          .getContestParticipants(contestId)
+          .listen((participantsList) {
         participants.value = participantsList;
+      }, onError: (error) {
+        SnackbarHelper.showError(
+          message: 'Failed to load participants: ${error.toString()}',
+        );
       });
     } catch (e) {
       SnackbarHelper.showError(message: 'Failed to load participants');
@@ -122,10 +183,16 @@ class ContestController extends GetxController {
         throw Exception('Insufficient wallet balance');
       }
 
-      // Debit wallet
+      // Get match name for transaction description (match is guaranteed to be non-null here)
+      final matchName = match.matchName.isNotEmpty
+          ? match.matchName
+          : '${match.team1} vs ${match.team2}';
+      final transactionDescription = 'Contest Join - $matchName';
+
+      // Debit wallet with proper description
       await _walletController.debitAmount(
         contest.entryFee,
-        'Contest entry fee - Contest: $contestId',
+        transactionDescription,
         contestId: contestId,
         matchId: matchId,
       );
@@ -143,6 +210,7 @@ class ContestController extends GetxController {
         joinedAt: DateTime.now(),
       );
       await _firestoreService.createContestParticipant(participant);
+      print('✅ Created participant: $participantId for user: $userId, contest: $contestId');
 
       // Update contest with selected digit
       await _firestoreService.addSelectedDigit(contestId, digit);
@@ -154,7 +222,13 @@ class ContestController extends GetxController {
         );
       }
 
+      // Reload user contests to show the newly joined contest
+      loadUserContests();
+      
+      // Show success snackbar
       SnackbarHelper.showSuccess(message: 'Successfully joined the contest!');
+      
+      // Navigate back
       Get.back();
     } catch (e) {
       SnackbarHelper.showError(message: e.toString().replaceAll('Exception: ', ''));
@@ -163,13 +237,51 @@ class ContestController extends GetxController {
     }
   }
 
-  /// Get user's contests
-  Stream<List<ContestParticipantModel>> getUserContests() {
+  /// Load user's contests (cached in controller)
+  void loadUserContests() {
     final userId = _authController.currentUser.value?.uid;
     if (userId == null) {
-      return Stream.value([]);
+      userContests.value = [];
+      _userContestsSubscription?.cancel();
+      return;
     }
-    return _firestoreService.getUserContests(userId);
+
+    // Cancel existing subscription if any
+    _userContestsSubscription?.cancel();
+
+    try {
+      _userContestsSubscription = _firestoreService
+          .getUserContests(userId)
+          .listen(
+        (participantsList) {
+          print('✅ Loaded ${participantsList.length} user contests');
+          userContests.value = participantsList;
+        },
+        onError: (error) {
+          print('❌ Error loading user contests: $error');
+          // Handle errors gracefully
+          final errorMessage = error.toString().replaceAll('Exception: ', '');
+          if (!errorMessage.contains('index')) {
+            // Only show snackbar for non-index errors (index errors are handled silently)
+            SnackbarHelper.showError(
+              message: 'Failed to load your contests: $errorMessage',
+            );
+          }
+          userContests.value = [];
+        },
+        cancelOnError: false, // Keep listening even if there's an error
+      );
+    } catch (e) {
+      print('❌ Exception in loadUserContests: $e');
+      SnackbarHelper.showError(message: 'Failed to load your contests');
+      userContests.value = [];
+    }
+  }
+
+  /// Get user's contests (for backward compatibility - returns cached data)
+  Stream<List<ContestParticipantModel>> getUserContests() {
+    // Return a stream that emits the cached value
+    return userContests.stream;
   }
 }
 

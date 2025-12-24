@@ -227,8 +227,16 @@ class AuthController extends GetxController {
       
       // Sign out from Firebase
       await _authService.signOut();
+      
+      // Clear all controllers
       currentUserModel.value = null;
+      currentUser.value = null;
       isAdmin.value = false;
+      
+      // Clear GetX controllers (optional, but good practice)
+      // Get.delete<WalletController>();
+      // Get.delete<MatchController>();
+      // Get.delete<ContestController>();
     } catch (e) {
       SnackbarHelper.showError(message: 'Failed to sign out');
     } finally {

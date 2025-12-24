@@ -111,15 +111,7 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
         matchDate: matchDateTime,
         stopTime: stopDateTime,
         status: _selectedStatus,
-      ).then((_) async {
-        // Success snackbar already shown in controller
-        // Wait a bit for snackbar to appear, then navigate back
-        // Tab navigation will happen automatically via AdminController
-        await Future.delayed(const Duration(milliseconds: 800));
-        if (mounted) {
-          Get.back();
-        }
-      }).catchError((error) {
+      ).catchError((error) {
         // Error snackbar already shown in controller
         // Don't navigate back on error
       });
@@ -128,12 +120,19 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Create Match'),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+    return SafeArea(
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Create Match'),
+        ),
+        resizeToAvoidBottomInset: true,
+        body: SingleChildScrollView(
+          padding: EdgeInsets.only(
+            left: 16,
+            right: 16,
+            top: 16,
+            bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+          ),
         child: Form(
           key: _formKey,
           child: Column(
@@ -344,7 +343,8 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
                         ? null
                         : _createMatch,
                     style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+                      minimumSize: const Size(0, 48),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -371,6 +371,7 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
             ],
           ),
         ),
+      ),
       ),
     );
   }

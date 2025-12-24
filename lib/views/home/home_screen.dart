@@ -15,31 +15,41 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Last Digit'),
-        actions: [
-          // Wallet Balance
-          Obx(() => Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Center(
-                  child: Row(
-                    children: [
-                      const Icon(Icons.account_balance_wallet, size: 20),
-                      const SizedBox(width: 4),
-                      Text(
-                        '₹${_authController.currentUserModel.value?.walletBalance.toStringAsFixed(0) ?? '0'}',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
+    // Only show drawer for non-admin users
+    final isAdmin = _authController.isAdmin.value;
+    
+    return SafeArea(
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Last Digit'),
+          actions: [
+            // Wallet Balance
+            Obx(() => Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Center(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.account_balance_wallet, size: 20),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            '₹${_authController.currentUserModel.value?.walletBalance.toStringAsFixed(0) ?? '0'}',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              )),
-        ],
-      ),
-      body: Obx(() {
+                )),
+          ],
+        ),
+        drawer: isAdmin ? null : _buildDrawer(),
+        body: Obx(() {
         if (_matchController.matches.isEmpty) {
           return const Center(
             child: Column(
@@ -99,29 +109,6 @@ class HomeScreen extends StatelessWidget {
           ),
         );
       }),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: 0,
-        onTap: (index) {
-          if (index == 1) {
-            Get.toNamed('/my-contests');
-          } else if (index == 2) {
-            Get.toNamed('/profile');
-          }
-        },
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home),
-            label: 'Home',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.emoji_events),
-            label: 'My Contests',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person),
-            label: 'Profile',
-          ),
-        ],
       ),
     );
   }
@@ -144,7 +131,22 @@ class HomeScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Status Badge
+              // Match Name - Prominent
+              if (match.matchName.isNotEmpty) ...[
+                Text(
+                  match.matchName,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black87,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 8),
+              ],
+              
+              // Status Badge and Match ID
               Row(
                 children: [
                   Container(
@@ -166,11 +168,15 @@ class HomeScreen extends StatelessWidget {
                     ),
                   ),
                   const Spacer(),
-                  Text(
-                    'Match ID: ${match.id.substring(0, 8)}',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey,
+                  Flexible(
+                    child: Text(
+                      'ID: ${match.id.substring(0, 8)}',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ],
@@ -191,6 +197,8 @@ class HomeScreen extends StatelessWidget {
                             fontWeight: FontWeight.bold,
                           ),
                           textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                         ),
                         if (isLive && match.team1Score != null)
                           Text(
@@ -203,12 +211,15 @@ class HomeScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const Text(
-                    'VS',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.grey,
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 8),
+                    child: Text(
+                      'VS',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.grey,
+                      ),
                     ),
                   ),
                   Expanded(
@@ -221,6 +232,8 @@ class HomeScreen extends StatelessWidget {
                             fontWeight: FontWeight.bold,
                           ),
                           textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                         ),
                         if (isLive && match.team2Score != null)
                           Text(
@@ -237,23 +250,276 @@ class HomeScreen extends StatelessWidget {
               ),
               const SizedBox(height: 12),
 
-              // Date & Time
-              Row(
+              // Date & Time Row
+              Wrap(
+                spacing: 12,
+                runSpacing: 8,
                 children: [
-                  const Icon(Icons.calendar_today, size: 16, color: Colors.grey),
-                  const SizedBox(width: 4),
-                  Text(
-                    DateFormat('MMM dd, yyyy • hh:mm a').format(match.matchDate),
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey,
-                    ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.calendar_today, size: 16, color: Colors.grey),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          DateFormat('MMM dd, yyyy').format(match.matchDate),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.access_time, size: 16, color: Colors.grey),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          DateFormat('hh:mm a').format(match.matchDate),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.stop_circle, size: 16, color: Colors.orange),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          'Stop: ${DateFormat('hh:mm a').format(match.stopTime)}',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Colors.orange,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildDrawer() {
+    return Drawer(
+      child: Obx(() {
+        final user = _authController.currentUserModel.value;
+        final currentUser = _authController.currentUser.value;
+        
+        return ListView(
+          padding: EdgeInsets.zero,
+          children: [
+            // Drawer Header
+            DrawerHeader(
+              decoration: BoxDecoration(
+                color: Colors.blue,
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Colors.blue.shade700, Colors.blue.shade400],
+                ),
+              ),
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 24,
+                        backgroundColor: Colors.white,
+                        backgroundImage: user?.profileImageUrl != null
+                            ? NetworkImage(user!.profileImageUrl!)
+                            : null,
+                        child: user?.profileImageUrl == null
+                            ? const Icon(Icons.person, size: 24, color: Colors.blue)
+                            : null,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              user?.name ?? 'User',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              currentUser?.email ?? '',
+                              style: TextStyle(
+                                color: Colors.white.withOpacity(0.9),
+                                fontSize: 11,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.2),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.account_balance_wallet, size: 12, color: Colors.white),
+                        const SizedBox(width: 4),
+                        Text(
+                          '₹${user?.walletBalance.toStringAsFixed(0) ?? '0'}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            
+            // Menu Items
+            Builder(
+              builder: (context) => _buildDrawerItem(
+                icon: Icons.home,
+                title: 'Home',
+                onTap: () {
+                  Navigator.pop(context);
+                  // Already on home, do nothing
+                },
+              ),
+            ),
+            Builder(
+              builder: (context) => _buildDrawerItem(
+                icon: Icons.emoji_events,
+                title: 'My Contests',
+                onTap: () {
+                  Navigator.pop(context);
+                  Get.toNamed('/my-contests');
+                },
+              ),
+            ),
+            Builder(
+              builder: (context) => _buildDrawerItem(
+                icon: Icons.receipt_long,
+                title: 'Transactions',
+                onTap: () {
+                  Navigator.pop(context);
+                  Get.toNamed('/transactions');
+                },
+              ),
+            ),
+            Builder(
+              builder: (context) => _buildDrawerItem(
+                icon: Icons.person,
+                title: 'Profile',
+                onTap: () {
+                  Navigator.pop(context);
+                  Get.toNamed('/profile');
+                },
+              ),
+            ),
+            
+            const Divider(),
+            
+            // Logout
+            Builder(
+              builder: (context) => _buildDrawerItem(
+                icon: Icons.logout,
+                title: 'Logout',
+                onTap: () {
+                  Navigator.pop(context);
+                  _showLogoutDialog();
+                },
+                isLogout: true,
+              ),
+            ),
+          ],
+        );
+      }),
+    );
+  }
+
+  Widget _buildDrawerItem({
+    required IconData icon,
+    required String title,
+    required VoidCallback onTap,
+    bool isLogout = false,
+  }) {
+    return ListTile(
+      leading: Icon(
+        icon,
+        color: isLogout ? Colors.red : Colors.blue,
+      ),
+      title: Text(
+        title,
+        style: TextStyle(
+          color: isLogout ? Colors.red : Colors.black87,
+          fontWeight: isLogout ? FontWeight.bold : FontWeight.normal,
+        ),
+      ),
+      onTap: onTap,
+    );
+  }
+
+  void _showLogoutDialog() {
+    Get.dialog(
+      AlertDialog(
+        title: const Text('Logout'),
+        content: const Text('Are you sure you want to logout?'),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              Get.back();
+              await _authController.signOut();
+              Get.offAllNamed('/login');
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Logout'),
+          ),
+        ],
       ),
     );
   }

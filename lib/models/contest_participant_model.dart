@@ -8,6 +8,8 @@ class ContestParticipantModel {
   final int selectedDigit; // 0-9
   final int selectedInning; // 1 or 2
   final String result; // 'pending', 'won', 'lost'
+  final int? inningScore; // The inning score used for calculation
+  final int? winningDigit; // The winning digit (last digit of inning score)
   final DateTime joinedAt;
 
   ContestParticipantModel({
@@ -16,8 +18,10 @@ class ContestParticipantModel {
     required this.matchId,
     required this.userId,
     required this.selectedDigit,
-    required this.selectedInning,
+    required     this.selectedInning,
     this.result = 'pending',
+    this.inningScore,
+    this.winningDigit,
     required this.joinedAt,
   });
 
@@ -30,6 +34,8 @@ class ContestParticipantModel {
       'selectedDigit': selectedDigit,
       'selectedInning': selectedInning,
       'result': result,
+      'inningScore': inningScore,
+      'winningDigit': winningDigit,
       'joinedAt': joinedAt.toIso8601String(),
     };
   }
@@ -43,6 +49,8 @@ class ContestParticipantModel {
       selectedDigit: map['selectedDigit'] ?? 0,
       selectedInning: map['selectedInning'] ?? 1,
       result: map['result'] ?? 'pending',
+      inningScore: map['inningScore'],
+      winningDigit: map['winningDigit'],
       joinedAt: map['joinedAt'] != null
           ? DateTime.parse(map['joinedAt'])
           : DateTime.now(),
@@ -57,6 +65,8 @@ class ContestParticipantModel {
     int? selectedDigit,
     int? selectedInning,
     String? result,
+    int? inningScore,
+    int? winningDigit,
     DateTime? joinedAt,
   }) {
     return ContestParticipantModel(
@@ -67,6 +77,8 @@ class ContestParticipantModel {
       selectedDigit: selectedDigit ?? this.selectedDigit,
       selectedInning: selectedInning ?? this.selectedInning,
       result: result ?? this.result,
+      inningScore: inningScore ?? this.inningScore,
+      winningDigit: winningDigit ?? this.winningDigit,
       joinedAt: joinedAt ?? this.joinedAt,
     );
   }

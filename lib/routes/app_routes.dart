@@ -9,6 +9,10 @@ import '../views/profile/profile_screen.dart';
 import '../views/admin/admin_dashboard_screen.dart';
 import '../views/admin/create_match_screen.dart';
 import '../views/admin/create_contest_screen.dart';
+import '../views/admin/contest_details_screen.dart';
+import '../views/admin/match_details_screen.dart';
+import '../views/transactions/transactions_screen.dart';
+import '../views/transactions/transaction_details_screen.dart';
 import '../services/auth_service.dart';
 
 /// App Routes
@@ -23,6 +27,10 @@ class AppRoutes {
   static const String adminDashboard = '/admin-dashboard';
   static const String createMatch = '/admin/create-match';
   static const String createContest = '/admin/create-contest';
+  static const String contestDetails = '/admin/contest-details';
+  static const String matchDetails = '/admin/match-details';
+  static const String transactions = '/transactions';
+  static const String transactionDetails = '/transaction-details';
 
   static List<GetPage> routes = [
     GetPage(
@@ -76,6 +84,39 @@ class AppRoutes {
         );
       },
       middlewares: [AdminMiddleware()],
+    ),
+    GetPage(
+      name: contestDetails,
+      page: () {
+        final args = Get.arguments;
+        return ContestDetailsScreen(
+          contestId: args is String ? args : (args?['contestId'] ?? ''),
+        );
+      },
+      middlewares: [AdminMiddleware()],
+    ),
+    GetPage(
+      name: matchDetails,
+      page: () {
+        final args = Get.arguments;
+        return MatchDetailsScreen(
+          matchId: args is String ? args : (args?['matchId'] ?? ''),
+        );
+      },
+      middlewares: [AdminMiddleware()],
+    ),
+    GetPage(
+      name: transactions,
+      page: () => TransactionsScreen(),
+    ),
+    GetPage(
+      name: transactionDetails,
+      page: () {
+        final args = Get.arguments;
+        return TransactionDetailsScreen(
+          transactionId: args is String ? args : (args?['transactionId'] ?? ''),
+        );
+      },
     ),
   ];
 }

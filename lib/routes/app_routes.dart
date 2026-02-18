@@ -14,10 +14,12 @@ import '../views/admin/match_details_screen.dart';
 import '../views/transactions/transactions_screen.dart';
 import '../views/transactions/transaction_details_screen.dart';
 import '../services/auth_service.dart';
+import '../views/auth/splash_screen.dart';
 
 /// App Routes
 /// Defines all routes in the application
 class AppRoutes {
+  static const String splash = '/';
   static const String login = '/login';
   static const String home = '/home';
   static const String contestList = '/contest-list';
@@ -33,6 +35,7 @@ class AppRoutes {
   static const String transactionDetails = '/transaction-details';
 
   static List<GetPage> routes = [
+    GetPage(name: splash, page: () => const SplashScreen()),
     GetPage(
       name: login,
       page: () => const LoginScreen(),

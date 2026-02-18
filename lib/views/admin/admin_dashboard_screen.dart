@@ -80,8 +80,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
             tabs: const [
               Tab(text: 'Users', icon: Icon(Icons.people)),
               Tab(text: 'Matches', icon: Icon(Icons.sports_cricket)),
-              Tab(text: 'Completed Matches', icon: Icon(Icons.check_circle)),
               Tab(text: 'Contests', icon: Icon(Icons.emoji_events)),
+              Tab(text: 'Completed Matches', icon: Icon(Icons.check_circle)),
               Tab(text: 'Completed Contests', icon: Icon(Icons.emoji_events)),
               Tab(text: 'Create', icon: Icon(Icons.add_circle)),
             ],
@@ -92,8 +92,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
           children: [
             _buildUsersTab(),
             _buildMatchesTab(),
-            _buildCompletedMatchesTab(),
             _buildContestsTab(),
+            _buildCompletedMatchesTab(),
             _buildCompletedContestsTab(),
             _buildCreateTab(),
           ],

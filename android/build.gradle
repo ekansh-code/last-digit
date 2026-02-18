@@ -1,16 +1,9 @@
-buildscript {
-    ext.kotlin_version = '1.6.10'
-    repositories {
-        google()
-        mavenCentral()
-    }
-
-    dependencies {
-        classpath 'com.android.tools.build:gradle:4.1.0'
-        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
-        classpath 'com.google.gms:google-services:4.3.10'
-    }
+plugins {
+    id "com.android.application" version "8.7.3" apply false
+    id "org.jetbrains.kotlin.android" version "2.1.0" apply false
+    id "com.google.gms.google-services" version "4.4.2" apply false
 }
+
 
 allprojects {
     repositories {
@@ -23,8 +16,23 @@ rootProject.buildDir = '../build'
 subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"
     project.evaluationDependsOn(':app')
+
+    plugins.withId("com.android.library") {
+        // Some older plugins (e.g., older Firebase) don't define a namespace explicitly.
+        def androidExt = extensions.findByName("android")
+        if (androidExt != null && (androidExt.namespace == null || androidExt.namespace.isEmpty())) {
+            def manifestFile = androidExt.sourceSets.main.manifest.srcFile
+            if (manifestFile?.exists()) {
+                def manifest = new XmlSlurper().parse(manifestFile)
+                def pkg = manifest.@package?.text()
+                if (pkg) {
+                    androidExt.namespace = pkg
+                }
+            }
+        }
+    }
 }
 
-task clean(type: Delete) {
-    delete rootProject.buildDir
+tasks.register("clean", Delete) {
+    delete rootProject.layout.buildDirectory
 }

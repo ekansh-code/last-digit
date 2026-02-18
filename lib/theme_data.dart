@@ -10,7 +10,7 @@ ThemeData myThemeData() {
     primaryColor: AppColors.appColor,
     progressIndicatorTheme: ProgressIndicatorThemeData(color: AppColors.progressIndicatorColor),
     appBarTheme: AppBarTheme(
-      color: AppColors.appBarColor,
+      backgroundColor: AppColors.appBarColor,
       elevation: 0,
       titleTextStyle: TextStyle(color: Colors.black, fontSize: 18.0, fontWeight: FontWeight.bold),
       iconTheme: IconThemeData(
@@ -26,14 +26,12 @@ ThemeData myThemeData() {
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        minimumSize: Size(0, 40.0),
-        primary: AppColors.appColor,
-        onPrimary: AppColors.btnTextColor,
+        foregroundColor: AppColors.btnTextColor, minimumSize: Size(0, 40.0), backgroundColor: AppColors.appColor,
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        primary: AppColors.btnTextColor,
+        foregroundColor: AppColors.btnTextColor,
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(

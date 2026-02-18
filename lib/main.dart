@@ -28,11 +28,12 @@ class Home extends StatelessWidget {
         child: OutlinedButton(
           child: Text('Start'),
           onPressed: () {
-            if (GlobalConstant.isUserLoggedIn != null && GlobalConstant.isUserLoggedIn == true) {
-              Get.toNamed(AppRoutes.homeScreen);
-            } else {
-              Get.toNamed(AppRoutes.signInScreen);
-            }
+            Get.toNamed(AppRoutes.homeScreen);
+            // if (GlobalConstant.isUserLoggedIn != null && GlobalConstant.isUserLoggedIn == true) {
+            //   Get.toNamed(AppRoutes.homeScreen);
+            // } else {
+            //   Get.toNamed(AppRoutes.signInScreen);
+            // }
           },
         ),
       ),
